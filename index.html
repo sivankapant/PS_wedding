@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Priyanka and Siva's Wedding Photo Upload</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #111826;
+      --muted: #9aa4b2;
+      --text: #e7eef8;
+      --accent: #6ee7b7;
+      --danger: #fb7185;
+      --border: rgba(255,255,255,.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% 0%, #111a2b 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px; }
+    header {
+      padding: 18px 16px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: .2px; }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (min-width: 860px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    .card {
+      border: 1px solid var(--border);
+      background: rgba(17,24,38,.72);
+      border-radius: 14px;
+      padding: 14px;
+      overflow: hidden;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .label { font-weight: 650; font-size: 14px; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .count { font-size: 12px; color: var(--muted); }
+    input[type="text"]{
+      width: 100%;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      padding: 12px 12px;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: rgba(110,231,183,.55); box-shadow: 0 0 0 3px rgba(110,231,183,.10); }
+
+    .uploadBox {
+      margin-top: 10px;
+      border: 1px dashed rgba(255,255,255,.22);
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(0,0,0,.14);
+    }
+    input[type="file"]{ width: 100%; color: var(--muted); }
+    .previews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .thumb {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(255,255,255,.04);
+      aspect-ratio: 1/1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+      padding: 6px;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    button {
+      appearance: none;
+      border: 1px solid rgba(110,231,183,.35);
+      background: linear-gradient(180deg, rgba(110,231,183,.25), rgba(110,231,183,.12));
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+    .status {
+      flex: 1;
+      min-width: 220px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(0,0,0,.18);
+    }
+    .statusTitle { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    .statusMsg { margin: 0; font-size: 13px; line-height: 1.35; }
+    .ok { color: var(--accent); }
+    .bad { color: var(--danger); }
+    .progressWrap { margin-top: 10px; }
+    progress { width: 100%; height: 12px; border-radius: 999px; overflow: hidden; }
+    progress::-webkit-progress-bar { background: rgba(255,255,255,.10); }
+    progress::-webkit-progress-value { background: rgba(110,231,183,.55); }
+    .fineprint { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .pill {
+      display: inline-block;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .topRow { display:flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .divider { height: 1px; background: rgba(255,255,255,.10); margin: 12px 0; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Priyanka and Siva's Wedding Photo Upload</h1>
+      <p class="sub">
+        Please enter your <b>Name</b> and upload up to <b>3 photos per event</b>.
+        You can upload for multiple events in one go (Max 45 MB). No email/phone is collected.
+      </p>
+      <div class="topRow">
+        <span class="pill">Max 3 photos per category</span>
+        <span class="pill">Photos only (image/*)</span>
+        <span class="pill">Uploads go to our Google Drive folder</span>
+      </div>
+    </header>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="row">
+        <div class="label">Your Name <span style="color:var(--accent)">*</span></div>
+      </div>
+      <input id="personName" type="text" placeholder="e.g., Aditi" autocomplete="name" />
+      <div class="hint">Required. Used only to name files like: <b>Aditi_Haldi_1.jpg</b></div>
+    </div>
+
+    <form id="uploadForm" method="post" target="uploadFrame">
+      <!-- payload goes here -->
+      <textarea id="payloadField" name="payload" style="display:none;"></textarea>
+      <!-- request id for correlation -->
+      <input type="hidden" id="requestIdField" name="requestId" value="" />
+      <div id="eventsGrid" class="grid"></div>
+
+      <div class="card">
+        <div class="actions">
+          <button id="submitBtn" type="submit">Upload Selected Photos</button>
+
+          <div class="status">
+            <p class="statusTitle">Status</p>
+            <p id="statusMsg" class="statusMsg">Select photos (0–3 per event), then press upload.</p>
+            <div class="progressWrap">
+              <progress id="progressBar" value="0" max="100"></progress>
+              <div class="hint" id="progressHint">Idle</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fineprint">
+          <b>Tip:</b> If you select more than 3 photos for a category, it will be trimmed to 3.
+          Very large photos may fail due to Google Apps Script limits (roughly <b>50 MB per request</b>). :contentReference[oaicite:2]{index=2}
+        </div>
+      </div>
+    </form>
+
+    <!-- Hidden iframe to submit cross-origin without CORS issues -->
+    <iframe name="uploadFrame" id="uploadFrame" style="display:none;"></iframe>
+  </div>
+
+  <script>
+    // =========================
+    // CONFIG (set this)
+    // =========================
+    const GAS_WEB_APP_URL = "PASTE_YOUR_WEB_APP_EXEC_URL_HERE"; // e.g. https://script.google.com/macros/s/XXXX/exec
+
+    // Optional: a shared key to reduce random spam. Set same value in Code.gs (UPLOAD_KEY).
+    const UPLOAD_KEY = ""; // e.g. "wedding-2026-secret" (optional)
+
+    // =========================
+    // EVENTS
+    // =========================
+    const EVENTS = [
+      "Mehandi",
+      "Sangeet",
+      "Haldi",
+      "Jaimala",
+      "Bridal Walk",
+      "Shaadi",
+      "Phera",
+      "Portraits",
+      "Candids",
+      "Others"
+    ];
+
+    // client limits
+    const MAX_PER_EVENT = 3;
+    const MAX_FILE_MB = 10;        // per file (soft limit)
+    const MAX_TOTAL_MB = 45;       // total selected (soft limit)
+
+    const state = {
+      filesByEvent: Object.fromEntries(EVENTS.map(e => [e, []])),
+      currentRequestId: null,
+      inFlight: false
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function setStatus(msg, kind = "") {
+      const node = el("statusMsg");
+      node.textContent = msg;
+      node.className = "statusMsg " + (kind === "ok" ? "ok" : kind === "bad" ? "bad" : "");
+    }
+
+    function setProgress(pct, hint) {
+      el("progressBar").value = Math.max(0, Math.min(100, pct));
+      el("progressHint").textContent = hint || "";
+    }
+
+    function bytesToMB(bytes) { return bytes / (1024 * 1024); }
+
+    function safeId(s) {
+      return "evt_" + s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    }
+
+    function sanitizeForFilenameClient(s) {
+      // (Server also sanitizes; this is just for preview/consistency)
+      return String(s || "")
+        .normalize("NFKD")
+        .replace(/[^\w\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "_")
+        .replace(/_+/g, "_")
+        .slice(0, 60);
+    }
+
+    function renderEvents() {
+      const grid = el("eventsGrid");
+      grid.innerHTML = "";
+
+      EVENTS.forEach(evt => {
+        const id = safeId(evt);
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div class="row">
+            <div class="label">${evt}</div>
+            <div class="count" id="${id}_count">0 / ${MAX_PER_EVENT}</div>
+          </div>
+          <div class="uploadBox">
+            <input
+              id="${id}_input"
+              type="file"
+              accept="image/*"
+              multiple
+              aria-label="Upload photos for ${evt}"
+            />
+            <div class="hint">Optional. Choose 1–${MAX_PER_EVENT} photos.</div>
+            <div class="previews" id="${id}_previews"></div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+
+        const input = el(`${id}_input`);
+        input.addEventListener("change", () => handleFilePick(evt, input));
+        updateEventUI(evt);
+      });
+    }
+
+    function updateEventUI(evt) {
+      const id = safeId(evt);
+      const files = state.filesByEvent[evt] || [];
+      el(`${id}_count`).textContent = `${files.length} / ${MAX_PER_EVENT}`;
+
+      const prev = el(`${id}_previews`);
+      prev.innerHTML = "";
+
+      if (files.length === 0) {
+        for (let i = 0; i < 3; i++) {
+          const d = document.createElement("div");
+          d.className = "thumb";
+          d.textContent = "No photo";
+          prev.appendChild(d);
+        }
+        return;
+      }
+
+      files.forEach(f => {
+        const d = document.createElement("div");
+        d.className = "thumb";
+        const img = document.createElement("img");
+        img.alt = f.name;
+        d.appendChild(img);
+        prev.appendChild(d);
+
+        const url = URL.createObjectURL(f);
+        img.src = url;
+        img.onload = () => URL.revokeObjectURL(url);
+      });
+
+      // pad to 3
+      while (prev.children.length < 3) {
+        const d = document.createElement("div");
+        d.className = "thumb";
+        d.textContent = "—";
+        prev.appendChild(d);
+      }
+    }
+
+    function tryTrimInputFiles(inputEl, files) {
+      // Keep first MAX_PER_EVENT and (attempt to) reflect it back into the input.
+      const keep = files.slice(0, MAX_PER_EVENT);
+      try {
+        const dt = new DataTransfer();
+        keep.forEach(f => dt.items.add(f));
+        inputEl.files = dt.files;
+      } catch (e) {
+        // If browser disallows, clear input and we keep our internal state instead.
+        inputEl.value = "";
+      }
+      return keep;
+    }
+
+    function handleFilePick(evt, inputEl) {
+      const picked = Array.from(inputEl.files || []);
+
+      // filter to images only
+      const nonImages = picked.filter(f => !(f.type || "").startsWith("image/"));
+      if (nonImages.length > 0) {
+        setStatus(`Only photos are allowed. Removed ${nonImages.length} non-image file(s).`, "bad");
+      }
+      let images = picked.filter(f => (f.type || "").startsWith("image/"));
+
+      // enforce per file size (soft)
+      const tooBig = images.filter(f => bytesToMB(f.size) > MAX_FILE_MB);
+      if (tooBig.length > 0) {
+        setStatus(`Some files are > ${MAX_FILE_MB} MB. Please choose smaller photos for reliable upload.`, "bad");
+      }
+
+      if (images.length > MAX_PER_EVENT) {
+        setStatus(`"${evt}" allows max ${MAX_PER_EVENT} photos. Keeping the first ${MAX_PER_EVENT}.`, "bad");
+        images = tryTrimInputFiles(inputEl, images);
+      }
+
+      state.filesByEvent[evt] = images;
+      updateEventUI(evt);
+      updateTotalsStatus();
+    }
+
+    function updateTotalsStatus() {
+      const totalFiles = EVENTS.reduce((sum, e) => sum + (state.filesByEvent[e] || []).length, 0);
+      const totalBytes = EVENTS.reduce((sum, e) => sum + (state.filesByEvent[e] || []).reduce((s, f) => s + f.size, 0), 0);
+
+      if (totalFiles === 0) {
+        setStatus("Select photos (0–3 per event), then press upload.");
+        setProgress(0, "Idle");
+        return;
+      }
+
+      const totalMB = bytesToMB(totalBytes);
+      if (totalMB > MAX_TOTAL_MB) {
+        setStatus(`You selected ~${totalMB.toFixed(1)} MB. For best results keep it under ~${MAX_TOTAL_MB} MB.`, "bad");
+      } else {
+        setStatus(`Ready: ${totalFiles} photo(s) selected (~${totalMB.toFixed(1)} MB).`);
+      }
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onerror = () => reject(new Error("File read failed"));
+        fr.onload = () => resolve(String(fr.result || ""));
+        fr.readAsDataURL(file);
+      });
+    }
+
+    function buildRequestId() {
+      return "req_" + Math.random().toString(16).slice(2) + "_" + Date.now();
+    }
+
+    function getSelectedItemsInOrder() {
+      const items = [];
+      EVENTS.forEach(evt => {
+        const files = state.filesByEvent[evt] || [];
+        files.forEach((file) => items.push({ evt, file }));
+      });
+      return items;
+    }
+
+    async function preparePayload() {
+      const nameRaw = el("personName").value.trim();
+      if (!nameRaw) throw new Error("Please enter your Name.");
+      const items = getSelectedItemsInOrder();
+      if (items.length === 0) throw new Error("Please select at least one photo (any category).");
+
+      // enforce max per category again (hard)
+      for (const evt of EVENTS) {
+        if ((state.filesByEvent[evt] || []).length > MAX_PER_EVENT) {
+          throw new Error(`"${evt}" has more than ${MAX_PER_EVENT} photos selected.`);
+        }
+      }
+
+      const requestId = buildRequestId();
+      state.currentRequestId = requestId;
+
+      setProgress(0, "Preparing files… (encoding)");
+      setStatus("Preparing your photos for upload…");
+
+      const payload = {
+        requestId,
+        name: nameRaw,
+        uploadKey: UPLOAD_KEY || "",
+        items: []
+      };
+
+      const total = items.length;
+      let done = 0;
+
+      for (const { evt, file } of items) {
+        const dataUrl = await readFileAsDataURL(file);
+        const comma = dataUrl.indexOf(",");
+        const meta = comma >= 0 ? dataUrl.slice(0, comma) : "";
+        const b64 = comma >= 0 ? dataUrl.slice(comma + 1) : "";
+
+        // meta like: data:image/jpeg;base64
+        const mimeMatch = meta.match(/^data:([^;]+);base64$/);
+        const mimeType = mimeMatch ? mimeMatch[1] : (file.type || "application/octet-stream");
+
+        payload.items.push({
+          event: evt,
+          originalName: file.name,
+          mimeType: mimeType,
+          data: b64
+        });
+
+        done++;
+        const pct = Math.round((done / total) * 80); // first 80% is preparation
+        setProgress(pct, `Preparing ${done} / ${total}`);
+      }
+
+      return payload;
+    }
+
+    function setBusy(busy) {
+      state.inFlight = busy;
+      el("submitBtn").disabled = busy;
+      el("personName").disabled = busy;
+      EVENTS.forEach(evt => {
+        const id = safeId(evt);
+        const input = el(`${id}_input`);
+        if (input) input.disabled = busy;
+      });
+    }
+
+    // Receive result from Apps Script (posted from iframe response)
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || data.type !== "weddingUploadResult") return;
+      if (!state.currentRequestId || data.requestId !== state.currentRequestId) return;
+
+      setBusy(false);
+
+      if (data.ok) {
+        const n = (data.files || []).length;
+        setProgress(100, "Done");
+        setStatus(`✅ Upload successful: ${n} file(s) saved to Google Drive. Thank you!`, "ok");
+
+        // reset UI
+        el("uploadForm").reset();
+        EVENTS.forEach(evt => {
+          state.filesByEvent[evt] = [];
+          updateEventUI(evt);
+        });
+        updateTotalsStatus();
+      } else {
+        setProgress(0, "Idle");
+        setStatus(`❌ Upload failed: ${data.message || "Unknown error"}`, "bad");
+      }
+    });
+
+    // Main submit handler
+    el("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("PASTE_YOUR_WEB_APP_EXEC_URL_HERE")) {
+        setStatus("Admin setup needed: GAS_WEB_APP_URL is not set in index.html.", "bad");
+        return;
+      }
+
+      if (state.inFlight) return;
+
+      try {
+        setBusy(true);
+        setStatus("Starting…");
+        setProgress(0, "Preparing…");
+
+        const payload = await preparePayload();
+
+        // Put payload into hidden field and submit via iframe
+        el("payloadField").value = JSON.stringify(payload);
+        el("requestIdField").value = payload.requestId;
+
+        // action must be set at runtime
+        el("uploadForm").action = GAS_WEB_APP_URL;
+
+        setProgress(85, "Uploading to Google Drive…");
+        setStatus("Uploading… Please keep this tab open.");
+
+        // submit (no CORS needed because it's a normal form post to iframe)
+        el("uploadForm").submit();
+
+        // We can't measure byte-level progress in this CORS-free method; we wait for postMessage response.
+        // We'll animate to 95% while waiting.
+        let fake = 85;
+        const t = setInterval(() => {
+          if (!state.inFlight || state.currentRequestId !== payload.requestId) { clearInterval(t); return; }
+          fake = Math.min(95, fake + 1);
+          el("progressBar").value = fake;
+        }, 700);
+
+      } catch (err) {
+        setBusy(false);
+        setProgress(0, "Idle");
+        setStatus(err.message || "Something went wrong.", "bad");
+      }
+    });
+
+    // init
+    renderEvents();
+    updateTotalsStatus();
+  </script>
+
+  <!--
+    TECHNICAL NOTE (as requested)
+    A static GitHub Pages HTML file cannot upload directly into Google Drive by itself, because Drive uploads require authenticated server-side handling.
+    Therefore, the solution must use a backend such as a Google Apps Script Web App that:
+      - Accepts uploads from the GitHub-hosted page
+      - Saves files into my Drive folder under the script owner’s account
+      - Works for “anyone with the link” (no sign-in required for uploaders)
+      - Does not collect or store the uploader’s email
+  -->
+</body>
+</html>
